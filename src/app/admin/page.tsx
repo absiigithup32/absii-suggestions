@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import LoadingScreen from "../../components/LoadingScreen";
 
-const ADMIN_ID = "ca1c258d-a315-455b-9c77-a4e85b484e34";
+const ADMIN_IDS = [
+  "ca1c258d-a315-455b-9c77-a4e85b484e34",
+  "af7adb6e-c6a3-4a8b-ab20-c2d68d43ecbe",
+];
 
 type Suggestion = {
   id: string;
@@ -50,7 +53,7 @@ export default function AdminPage() {
       if (!active) return;
       const currentUser = data.session?.user;
 
-      if (currentUser?.id === ADMIN_ID) {
+      if (ADMIN_IDS.includes(currentUser?.id ?? "")) {
         setUser(currentUser);
         loadSuggestions();
       } else {
@@ -62,7 +65,7 @@ export default function AdminPage() {
       (_event, session) => {
         const currentUser = session?.user;
 
-        if (currentUser?.id === ADMIN_ID) {
+        if (ADMIN_IDS.includes(currentUser?.id ?? "")) {
           setUser(currentUser);
           loadSuggestions();
         } else {
@@ -90,7 +93,7 @@ export default function AdminPage() {
 
     if (error) {
       setMessage("فشل تسجيل الدخول. تأكد من البريد وكلمة المرور.");
-    } else if (data.user?.id !== ADMIN_ID) {
+    } else if (!ADMIN_IDS.includes(data.user?.id ?? "")) {
       await supabase.auth.signOut();
       setMessage("هذا الحساب غير مصرح له بدخول لوحة الإدارة.");
     } else {
